@@ -1,13 +1,6 @@
 <?php
 
-use App\Models\User;
 use Illuminate\Support\Facades\Broadcast;
 
-Broadcast::channel('App.Models.User.{id}', function (?User $user, $id) {
-    return (int) $user->id === (int) $id;
-});
-
-// Admin debug channel
-Broadcast::channel('reverb-admin-debug.{appId}', function (?User $user) {
-    return $user !== null;
-});
+// The debug console: the Reverb monitor streams an app's events here while the admin watches
+Broadcast::channel('debug.{appId}', fn ($user) => $user !== null);

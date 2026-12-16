@@ -47,11 +47,12 @@ return [
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
+            // Replica hosts read locally and write to the primary (DB_READ_HOST / DB_WRITE_HOST, set by infra)
             'read' => [
-                'host' => [env('DB_READ_HOST', env('DB_HOST', 'localhost'))],
+                'host' => [env('DB_READ_HOST', env('DB_HOST', '127.0.0.1'))],
             ],
             'write' => [
-                'host' => [env('DB_WRITE_HOST', env('DB_HOST', 'localhost'))],
+                'host' => [env('DB_WRITE_HOST', env('DB_HOST', '127.0.0.1'))],
             ],
             'sticky' => true,
             'port' => env('DB_PORT', '3306'),
@@ -66,8 +67,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ], fn ($value) => $value !== null) : [],
         ],
 
         'mariadb' => [
@@ -86,8 +87,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                (PHP_VERSION_ID >= 80500 ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
-            ]) : [],
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ], fn ($value) => $value !== null) : [],
         ],
 
         'pgsql' => [

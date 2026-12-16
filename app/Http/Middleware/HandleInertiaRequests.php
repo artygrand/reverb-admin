@@ -42,10 +42,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'apps' => fn () => $request->user() ? ReverbApp::orderBy('name')->get(['id', 'name']) : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
-            'reverbApps'  => $request->user()
-                ? ReverbApp::select(['id', 'name'])->orderBy('name')->get()
-                : [],
         ];
     }
 }

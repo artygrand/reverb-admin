@@ -63,7 +63,7 @@ class ReverbEventLogger
         }
 
         $decoded = json_decode($event->message, true) ?? ['raw' => $event->message];
-        $content = json_encode($decoded, JSON_PRETTY_PRINT);
+        $content = json_encode($decoded, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
 
         $this->log($appId, ReverbLog::TYPE_MESSAGE, "↓ RECV [$socketId]: $content");
         $this->broadcast($appId, 'message.received', [
@@ -84,13 +84,20 @@ class ReverbEventLogger
         }
 
         $decoded = json_decode($event->message, true) ?? ['raw' => $event->message];
-        $content = json_encode($decoded, JSON_PRETTY_PRINT);
+        $content = json_encode($decoded, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
 
         $this->log($appId, ReverbLog::TYPE_MESSAGE, "↑ SENT [$socketId]: $content");
         $this->broadcast($appId, 'message.sent', [
             'socket_id' => $socketId,
             'message'   => $decoded,
         ]);
+    }
+
+    private static function sanitizeUtf8(string $str): string
+    {
+        // Replace invalid UTF-8 sequences so MySQL never rejects the content.
+        // iconv with //IGNORE discards bytes that don't form valid sequences.
+        return iconv('UTF-8', 'UTF-8//IGNORE', $str) ?: '';
     }
 
     // -----------------------------------------------------------------------
@@ -116,7 +123,7 @@ class ReverbEventLogger
             ReverbLog::create([
                 'app_id' => $appId,
                 'type'    => $type,
-                'content' => $content,
+                'content' => self::sanitizeUtf8($content),
             ]);
         } catch (\Throwable) {
             // Never let logging errors break the WebSocket server

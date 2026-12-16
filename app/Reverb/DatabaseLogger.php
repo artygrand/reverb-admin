@@ -15,7 +15,7 @@ class DatabaseLogger implements Logger
         ReverbLog::create([
             'app_id' => null,
             'type'    => ReverbLog::TYPE_INFO,
-            'content' => $message ? "$title: $message" : $title,
+            'content' => self::sanitizeUtf8($message ? "$title: $message" : $title),
         ]);
     }
 
@@ -27,7 +27,7 @@ class DatabaseLogger implements Logger
         ReverbLog::create([
             'app_id' => null,
             'type'    => ReverbLog::TYPE_ERROR,
-            'content' => $message,
+            'content' => self::sanitizeUtf8($message),
         ]);
     }
 
@@ -42,10 +42,14 @@ class DatabaseLogger implements Logger
             $decoded['data']['channel_data'] = json_decode($decoded['data']['channel_data'], true);
         }
 
+        $content = $decoded
+            ? json_encode($decoded, JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE)
+            : $message;
+
         ReverbLog::create([
             'app_id' => null,
             'type'    => ReverbLog::TYPE_MESSAGE,
-            'content' => $decoded ? json_encode($decoded, JSON_PRETTY_PRINT) : $message,
+            'content' => self::sanitizeUtf8($content),
         ]);
     }
 
@@ -53,4 +57,11 @@ class DatabaseLogger implements Logger
      * No-op — DB-based logger doesn't need line separators.
      */
     public function line(int $lines = 1): void {}
+
+    private static function sanitizeUtf8(string $str): string
+    {
+        // Replace invalid UTF-8 sequences so MySQL never rejects the content.
+        // iconv with //IGNORE discards bytes that don't form valid sequences.
+        return iconv('UTF-8', 'UTF-8//IGNORE', $str) ?: '';
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\ReverbApp;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 
 class AppAddCommand extends Command
@@ -30,6 +31,8 @@ class AppAddCommand extends Command
             'key'    => $app->key,
             'secret' => $app->secret,
         ], JSON_PRETTY_PRINT));
+
+        Artisan::call('reverb:restart');
 
         return self::SUCCESS;
     }

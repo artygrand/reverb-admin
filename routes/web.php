@@ -5,6 +5,7 @@ use App\Http\Controllers\Apps\AppController;
 use App\Http\Controllers\Apps\AppDebugController;
 use App\Http\Controllers\Apps\AppLogsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SystemLogsController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
 
@@ -14,6 +15,8 @@ Route::inertia('/', 'welcome', [
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('system-logs', [SystemLogsController::class, 'index'])->name('system-logs');
+    Route::delete('system-logs', [SystemLogsController::class, 'destroy'])->name('system-logs.destroy');
 
     Route::prefix('projects')
         ->name('projects.')

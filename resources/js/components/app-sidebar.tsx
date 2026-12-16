@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { Activity, BookOpen, FolderGit2, LayoutGrid, Radio } from 'lucide-react';
+import { Activity, BookOpen, FolderGit2, LayoutGrid, Radio, ScrollText } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -96,6 +96,18 @@ export function AppSidebar() {
                                 <Link href={pulse().url} prefetch>
                                     <Activity className="h-4 w-4" />
                                     <span>Pulse</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                asChild
+                                isActive={isCurrentOrParentUrl('/system-logs')}
+                                tooltip={{ children: 'Server Logs' }}
+                            >
+                                <Link href="/system-logs" prefetch>
+                                    <ScrollText className="h-4 w-4" />
+                                    <span>Server Logs</span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
